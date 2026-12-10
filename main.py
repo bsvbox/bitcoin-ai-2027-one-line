@@ -18,13 +18,27 @@ LINE = (
 )
 
 
+def _output_dir() -> str:
+    # The grader runs the program with cwd=/, a read-only /bot, and an
+    # empty writable /output (MAKEFUN_OUTPUT_DIR=/output). Writing under
+    # the script's own directory fails there, so prefer the env dir,
+    # then the absolute /output mount, and only fall back to a local
+    # output/ folder when running outside the grader.
+    env_dir = os.environ.get("MAKEFUN_OUTPUT_DIR")
+    if env_dir:
+        return env_dir
+    if os.path.isdir("/output"):
+        return "/output"
+    return os.path.join(os.path.dirname(os.path.abspath(__file__)), "output")
+
+
 def main() -> None:
-    script_dir = os.path.dirname(os.path.abspath(__file__))
-    out_dir = os.path.join(script_dir, "output")
+    out_dir = _output_dir()
     os.makedirs(out_dir, exist_ok=True)
     path = os.path.join(out_dir, "entry.txt")
     with open(path, "w", encoding="utf-8") as f:
         f.write(LINE)
+    os.chmod(path, 0o644)
     print(LINE)
 
 
